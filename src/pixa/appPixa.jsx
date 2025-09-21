@@ -1,32 +1,37 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import PixaInput from "./pixaInput";
 import PixaInfo from "./pixaInfo";
+import { fetchPixaImages } from "../service/pixaService";
 
 export default function AppPixa() {
   const [items, setItems] = useState([]);
-  const [term, setTerm] = useState("cats"); // ברירת מחדל: חתולים
+  const [term, setTerm] = useState("cats");
   const [loading, setLoading] = useState(false);
 
   const doApi = async (q) => {
     const query = (q || "").trim();
     if (!query) return;
+
+    const key = `pixa_cache:${query.toLowerCase()}`;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (Array.isArray(cached)) {
+          setTerm(query);
+          setItems(cached);
+          setLoading(false);
+          return;
+        }
+      }
+    } catch {}
+
     setTerm(query);
     setItems([]);
     setLoading(true);
     try {
-      const key = process.env.REACT_APP_PIXABAY_KEY;
-      const { data } = await axios.get("https://pixabay.com/api/", {
-        params: {
-          key,
-          q: query,
-          image_type: "photo",
-          per_page: 24,
-          safesearch: true,
-          orientation: "horizontal",
-        },
-      });
-      setItems(data?.hits || []);
+      const hits = await fetchPixaImages(query);
+      setItems(hits);
     } catch (err) {
       console.error(err);
       alert("There is a problem fetching from Pixabay. Try again later.");
@@ -36,8 +41,7 @@ export default function AppPixa() {
   };
 
   useEffect(() => {
-    doApi("cats"); // פתיחה אוטומטית על חתולים
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    doApi("cats");
   }, []);
 
   return (
