@@ -1,10 +1,11 @@
-import logo from './logo.svg';
+import React from "react";
 import './App.css';
+import AppRoutes from './appRouts';
 
 function App() {
   return(
 <React.Fragment>
-  <AppRouts/>
+  <AppRoutes/>
   {}
 </React.Fragment>
   );
